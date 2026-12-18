@@ -1,12 +1,9 @@
-import { resolve } from 'path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
   root: 'demo/',
-  optimizeDeps: {
-    exclude: ['vue-demi'],
-  },
   plugins: [
     vue()
   ],
@@ -14,7 +11,7 @@ export default defineConfig({
     alias: [
       {
         find: 'vue3-pdfmake',
-        replacement: resolve(__dirname, './dist/index.js'),
+        replacement: fileURLToPath(new URL('./dist/index.js', import.meta.url)),
       },
     ],
   },

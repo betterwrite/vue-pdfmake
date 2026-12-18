@@ -1,7 +1,12 @@
-# Vue 3 + Vite
+# vue3-pdfmake demo
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+A small Vite app that uses the locally built library.
 
-## Recommended IDE Setup
+From the repository root:
 
-- [VS Code](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar)
+```bash
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` builds `dist/` and starts Vite with `demo/` as the root. The demo imports `vue3-pdfmake` through an alias to `dist/index.js` (see `vite.config.ts`).

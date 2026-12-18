@@ -1,9 +1,12 @@
-import { getCurrentInstance, ComponentInternalInstance } from 'vue-demi';
+import { inject } from 'vue';
+import { PDFMakeKey, type PDFMake } from './plugin';
 
-export const usePDF = (): any => {
-  const internalInstance = getCurrentInstance()
-  const pdf = (internalInstance as ComponentInternalInstance).appContext
-    .config.globalProperties.$pdf
+export const usePDF = (): PDFMake => {
+  const pdf = inject(PDFMakeKey);
 
-  return pdf as any
+  if (!pdf) {
+    throw new Error('[vue3-pdfmake] usePDF() needs app.use(PDFPlugin) and must be called inside setup().');
+  }
+
+  return pdf;
 }
