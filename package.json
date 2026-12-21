@@ -36,8 +36,8 @@
     "pdfmake"
   ],
   "dependencies": {
-    "@types/pdfmake": "^0.3.0",
-    "pdfmake": "^0.3.0"
+    "@types/pdfmake": "^0.3.6",
+    "pdfmake": "^0.3.16"
   },
   "peerDependencies": {
     "vue": "^3.3.0"

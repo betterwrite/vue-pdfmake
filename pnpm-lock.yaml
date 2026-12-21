@@ -9,10 +9,10 @@ importers:
   .:
     dependencies:
       '@types/pdfmake':
-        specifier: ^0.3.0
+        specifier: ^0.3.6
         version: 0.3.6
       pdfmake:
-        specifier: ^0.3.0
+        specifier: ^0.3.16
         version: 0.3.16
     devDependencies:
       '@types/node':
