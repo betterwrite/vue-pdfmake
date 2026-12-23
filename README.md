@@ -32,9 +32,32 @@ createApp(App)
 
 ### Plugin options
 
-| Option           | Type      | Default | Description                                           |
-| ---------------- | --------- | ------- | ----------------------------------------------------- |
-| `autoInstallVFS` | `boolean` | `false` | Registers pdfmake's bundled Roboto fonts on install. |
+All options are optional and are applied once, on install.
+
+| Option                   | Type                                          | Default     | Description                                                                              |
+| ------------------------ | --------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------- |
+| `autoInstallVFS`         | `boolean`                                     | `false`     | Registers pdfmake's bundled Roboto fonts.                                                |
+| `vfs`                    | `TVirtualFileSystem`                          | -           | Files for the virtual file system, e.g. Base64-encoded fonts.                            |
+| `fontContainers`         | `TFontContainer[]`                            | -           | Font containers (files + definitions).                                                   |
+| `fonts`                  | `TFontDictionary`                             | -           | Font definitions, merged with the registered ones.                                       |
+| `tableLayouts`           | `Record<string, CustomTableLayout>`           | -           | Custom table layouts, usable by name in a table's `layout`.                              |
+| `progressCallback`       | `(progress: number) => void`                  | -           | Called with the generation progress, from 0 to 1.                                        |
+| `urlAccessPolicy`        | `(url: string) => boolean`                    | allows all  | Returns whether an external URL may be downloaded.                                       |
+| `urlResourceCaching`     | `boolean`                                     | `false`     | Shares downloaded URL resources across documents.                                        |
+| `urlResourceConcurrency` | `number`                                      | `5`         | Maximum concurrent URL downloads per document.                                           |
+| `urlProtocols`           | `Record<string, UrlProtocolHandler \| true>` | -           | Extra URL protocols by scheme. Use `true` for pdfmake's built-in fetch handler.          |
+
+```js
+app.use(PDFPlugin, {
+  autoInstallVFS: true,
+  tableLayouts: {
+    thin: { hLineWidth: () => 0.5, vLineWidth: () => 0 },
+  },
+  urlAccessPolicy: (url) => url.startsWith('https://example.com/'),
+})
+```
+
+pdfmake is a single shared instance, so these settings apply to every Vue app on the page.
 
 ## Usage
 
@@ -140,17 +163,23 @@ const url = await doc.getDataUrl()
 
 ### Custom fonts
 
-Skip `autoInstallVFS` and register your own fonts with pdfmake's API:
+Skip `autoInstallVFS` and register your own fonts with the `fonts` option:
+
+```js
+app.use(PDFPlugin, {
+  fonts: {
+    Inter: {
+      normal: 'https://example.com/fonts/Inter-Regular.ttf',
+      bold: 'https://example.com/fonts/Inter-Bold.ttf',
+    },
+  },
+})
+```
+
+Then use them in a component (`pdfmake.addFonts()` also works at any time):
 
 ```js
 const pdfmake = usePDF()
-
-pdfmake.addFonts({
-  Inter: {
-    normal: 'https://example.com/fonts/Inter-Regular.ttf',
-    bold: 'https://example.com/fonts/Inter-Bold.ttf',
-  },
-})
 
 pdfmake.createPdf({
   content: ['Custom font!'],

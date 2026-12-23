@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { PDFPlugin, usePDF, type PDFMake } from '../src/index'
@@ -21,6 +21,41 @@ describe('integration with the real pdfmake', () => {
 
     expect(typeof pdf.createPdf).toBe('function')
     expect(typeof pdf.addVirtualFileSystem).toBe('function')
+  })
+
+  // pdfmake's setters assign to `this`, which throws on a module namespace.
+  it('applies every option and generates a PDF with them', async () => {
+    const progressCallback = vi.fn()
+    const hLineWidth = vi.fn(() => 0.5)
+    const urlAccessPolicy = () => false
+    const pdf = mountWithPDF({
+      autoInstallVFS: true,
+      fonts: { Custom: { normal: 'Roboto-Regular.ttf' } },
+      tableLayouts: { thin: { hLineWidth } },
+      progressCallback,
+      urlAccessPolicy,
+      urlResourceCaching: true,
+      urlResourceConcurrency: 2,
+      urlProtocols: { blob: true },
+    })
+
+    expect(Object.keys(pdf.fonts)).toEqual(expect.arrayContaining(['Roboto', 'Custom']))
+    expect(pdf).toMatchObject({
+      urlAccessPolicy,
+      urlResourceCaching: true,
+      urlResourceConcurrency: 2,
+    })
+
+    const buffer = await pdf
+      .createPdf({
+        content: [{ layout: 'thin', table: { body: [['cell']] } }],
+        defaultStyle: { font: 'Custom' },
+      })
+      .getBuffer()
+
+    expect(new TextDecoder().decode(buffer.slice(0, 5))).toBe('%PDF-')
+    expect(hLineWidth).toHaveBeenCalled()
+    expect(progressCallback).toHaveBeenCalled()
   })
 
   it('generates a valid PDF buffer when autoInstallVFS is enabled', async () => {

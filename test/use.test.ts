@@ -3,12 +3,11 @@ import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 
 vi.mock('pdfmake/build/pdfmake', () => ({
-  addVirtualFileSystem: vi.fn(),
-  createPdf: vi.fn(),
+  default: { addVirtualFileSystem: vi.fn(), createPdf: vi.fn() },
 }))
 vi.mock('pdfmake/build/vfs_fonts', () => ({ default: {} }))
 
-const pdfMake = await import('pdfmake/build/pdfmake')
+const pdfMake = ((await import('pdfmake/build/pdfmake')) as any).default
 const { PDFPlugin, PDFMakeKey } = await import('../src/plugin')
 const { usePDF } = await import('../src/use')
 

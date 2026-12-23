@@ -1,22 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, inject } from 'vue'
 import { mount } from '@vue/test-utils'
+import type { PluginOptions } from '../src/plugin'
 
 const fakeVfs = { 'Roboto-Regular.ttf': 'AAAA' }
 
 vi.mock('pdfmake/build/pdfmake', () => ({
-  addVirtualFileSystem: vi.fn(),
-  createPdf: vi.fn(),
+  default: {
+    addFontContainer: vi.fn(),
+    addFonts: vi.fn(),
+    addTableLayouts: vi.fn(),
+    addVirtualFileSystem: vi.fn(),
+    createPdf: vi.fn(),
+    registerUrlProtocol: vi.fn(),
+    setProgressCallback: vi.fn(),
+    setUrlAccessPolicy: vi.fn(),
+    setUrlResourceCaching: vi.fn(),
+    setUrlResourceConcurrency: vi.fn(),
+  },
 }))
 
 vi.mock('pdfmake/build/vfs_fonts', () => ({
   default: fakeVfs,
 }))
 
-const pdfMake = await import('pdfmake/build/pdfmake')
+const pdfMake = ((await import('pdfmake/build/pdfmake')) as any).default
 const { PDFPlugin, PDFMakeKey } = await import('../src/plugin')
 
-const addVFS = vi.mocked((pdfMake as any).addVirtualFileSystem)
+const addVFS = vi.mocked(pdfMake.addVirtualFileSystem)
 
 describe('PDFMakeKey', () => {
   it('is a symbol with a descriptive name', () => {
@@ -94,6 +105,62 @@ describe('PDFPlugin', () => {
   })
 })
 
+describe('PDFPlugin options', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  const install = (options?: PluginOptions) =>
+    createApp({ render: () => null }).use(PDFPlugin, options)
+
+  const fonts = { Inter: { normal: 'Inter-Regular.ttf' } }
+  const vfs = { 'Inter-Regular.ttf': 'CCCC' }
+  const tableLayouts = { thin: { hLineWidth: () => 0.5 } }
+  const callback = () => {}
+  const policy = () => true
+
+  it.each<[keyof PluginOptions, PluginOptions, string, unknown[]]>([
+    ['vfs', { vfs }, 'addVirtualFileSystem', [vfs]],
+    ['fonts', { fonts }, 'addFonts', [fonts]],
+    ['tableLayouts', { tableLayouts }, 'addTableLayouts', [tableLayouts]],
+    ['progressCallback', { progressCallback: callback }, 'setProgressCallback', [callback]],
+    ['urlAccessPolicy', { urlAccessPolicy: policy }, 'setUrlAccessPolicy', [policy]],
+    ['urlResourceCaching', { urlResourceCaching: false }, 'setUrlResourceCaching', [false]],
+    ['urlResourceConcurrency', { urlResourceConcurrency: 2 }, 'setUrlResourceConcurrency', [2]],
+  ])('forwards %s to pdfmake', (_, options, method, args) => {
+    install(options)
+
+    expect(pdfMake[method]).toHaveBeenCalledTimes(1)
+    expect(pdfMake[method]).toHaveBeenCalledWith(...args)
+  })
+
+  it('registers every font container', () => {
+    const a = { vfs, fonts }
+    const b = { vfs: {}, fonts: {} }
+    install({ fontContainers: [a, b] })
+
+    expect(pdfMake.addFontContainer.mock.calls).toEqual([[a], [b]])
+  })
+
+  it('registers URL protocols, using the built-in handler for true', () => {
+    const handler = async (url: string) => ({ buffer: new ArrayBuffer(0), url })
+    install({ urlProtocols: { asset: handler, blob: true } })
+
+    expect(pdfMake.registerUrlProtocol.mock.calls).toEqual([
+      ['asset', handler],
+      ['blob', undefined],
+    ])
+  })
+
+  it('leaves the pdfmake configuration untouched without options', () => {
+    install()
+
+    for (const method of Object.values(pdfMake)) {
+      expect(method).not.toHaveBeenCalled()
+    }
+  })
+})
+
 describe('PDFPlugin with a vfs_fonts module without default export', () => {
   it('falls back to the module namespace', async () => {
     vi.resetModules()
@@ -102,9 +169,9 @@ describe('PDFPlugin with a vfs_fonts module without default export', () => {
       'Roboto-Regular.ttf': 'BBBB',
     }))
 
-    const pdf = await import('pdfmake/build/pdfmake')
+    const pdf = ((await import('pdfmake/build/pdfmake')) as any).default
     const { PDFPlugin: FreshPlugin } = await import('../src/plugin')
-    const fresh = vi.mocked((pdf as any).addVirtualFileSystem)
+    const fresh = vi.mocked(pdf.addVirtualFileSystem)
     fresh.mockClear()
 
     createApp({ render: () => null }).use(FreshPlugin, { autoInstallVFS: true })
