@@ -21,7 +21,7 @@
     "url": "https://github.com/betterwrite/vue-pdfmake"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "tsdown",
     "test": "vitest run",
     "test:watch": "vitest",
     "patch": "generi log patch",
@@ -48,7 +48,7 @@
     "@vue/test-utils": "^2.6.0",
     "generi": "2.0.4",
     "happy-dom": "^21.0.4",
-    "tsup": "^9.0.0",
+    "tsdown": "^0.23.11",
     "typescript": "^6.0.0",
     "vite": "^8.0.0",
     "vitest": "^5.1.2",

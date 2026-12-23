@@ -196,7 +196,7 @@ For everything you can put in a document definition, see the [pdfmake documentat
 ```bash
 pnpm install
 pnpm dev     # builds the library and starts the demo app
-pnpm build   # builds dist/ with tsup
+pnpm build   # builds dist/ with tsdown
 ```
 
 The demo lives in `demo/` and imports the built `dist/` through a Vite alias.
