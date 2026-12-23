@@ -1,6 +1,6 @@
 # vue3-pdfmake demo
 
-A small Vite app that uses the locally built library.
+A small Vite playground that uses the locally built library: edit the `docDefinition` code on the left and the PDF preview on the right updates as you type.
 
 From the repository root:
 
