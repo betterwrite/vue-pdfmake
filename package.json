@@ -11,6 +11,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./dist/standard-fonts/*": {
+      "import": {
+        "types": "./dist/standard-fonts/*.d.ts",
+        "default": "./dist/standard-fonts/*.js"
+      },
+      "require": {
+        "types": "./dist/standard-fonts/*.d.cts",
+        "default": "./dist/standard-fonts/*.cjs"
+      }
     }
   },
   "main": "./dist/index.cjs",

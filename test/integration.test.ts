@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
+import Courier from '../src/standard-fonts/Courier'
+import Helvetica from '../src/standard-fonts/Helvetica'
+import SymbolFont from '../src/standard-fonts/Symbol'
+import Times from '../src/standard-fonts/Times'
+import ZapfDingbats from '../src/standard-fonts/ZapfDingbats'
 import { PDFPlugin, usePDF, type PDFMake } from '../src/index'
 
 const mountWithPDF = (options = {}) => {
@@ -56,6 +61,28 @@ describe('integration with the real pdfmake', () => {
     expect(new TextDecoder().decode(buffer.slice(0, 5))).toBe('%PDF-')
     expect(hLineWidth).toHaveBeenCalled()
     expect(progressCallback).toHaveBeenCalled()
+  })
+
+  it.each([
+    ['Courier', Courier],
+    ['Helvetica', Helvetica],
+    ['Symbol', SymbolFont],
+    ['Times', Times],
+    ['ZapfDingbats', ZapfDingbats],
+  ])('ships the %s font container', (name, container) => {
+    expect(Object.keys(container.fonts)).toEqual([name])
+  })
+
+  it('supports the standard fonts through fontContainers', async () => {
+    const definition = () => ({ content: ['Hello'], defaultStyle: { font: 'Helvetica' } })
+
+    const without = mountWithPDF({ autoInstallVFS: true })
+    await expect(without.createPdf(definition()).getBuffer()).rejects.toThrow(/Font 'Helvetica'/)
+
+    const pdf = mountWithPDF({ autoInstallVFS: true, fontContainers: [Helvetica] })
+    const buffer = await pdf.createPdf(definition()).getBuffer()
+
+    expect(new TextDecoder().decode(buffer.slice(0, 5))).toBe('%PDF-')
   })
 
   it('generates a valid PDF buffer when autoInstallVFS is enabled', async () => {

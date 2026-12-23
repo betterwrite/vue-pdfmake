@@ -36,9 +36,9 @@ All options are optional and are applied once, on install.
 
 | Option                   | Type                                          | Default     | Description                                                                              |
 | ------------------------ | --------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------- |
-| `autoInstallVFS`         | `boolean`                                     | `false`     | Registers pdfmake's bundled Roboto fonts.                                                |
+| `autoInstallVFS`         | `boolean`                                     | `false`     | Registers pdfmake's bundled Roboto fonts (only Roboto).                                  |
 | `vfs`                    | `TVirtualFileSystem`                          | -           | Files for the virtual file system, e.g. Base64-encoded fonts.                            |
-| `fontContainers`         | `TFontContainer[]`                            | -           | Font containers (files + definitions).                                                   |
+| `fontContainers`         | `FontContainer[]`                             | -           | Font containers (files + definitions).                                                   |
 | `fonts`                  | `TFontDictionary`                             | -           | Font definitions, merged with the registered ones.                                       |
 | `tableLayouts`           | `Record<string, CustomTableLayout>`           | -           | Custom table layouts, usable by name in a table's `layout`.                              |
 | `progressCallback`       | `(progress: number) => void`                  | -           | Called with the generation progress, from 0 to 1.                                        |
@@ -186,6 +186,21 @@ pdfmake.createPdf({
   defaultStyle: { font: 'Inter' },
 }).open()
 ```
+
+### Standard PDF fonts (Helvetica, Times, Courier...)
+
+`autoInstallVFS` only registers Roboto. The standard PDF fonts are separate files, so import only the ones you need:
+
+```js
+import Helvetica from 'vue3-pdfmake/dist/standard-fonts/Helvetica'
+
+app.use(PDFPlugin, {
+  autoInstallVFS: true,
+  fontContainers: [Helvetica],
+})
+```
+
+Then use it with `defaultStyle: { font: 'Helvetica' }`. Also available: `Courier`, `Symbol`, `Times` and `ZapfDingbats`.
 
 ## Documentation
 

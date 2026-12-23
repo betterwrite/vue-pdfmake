@@ -1,2 +1,6 @@
-// No longer needed: pdfmake types now come from @types/pdfmake. Safe to delete.
-export {}
+// Not covered by @types/pdfmake. Keep this file free of top-level imports/exports:
+// they would turn it into a module and disable the wildcard declaration.
+declare module 'pdfmake/build/standard-fonts/*' {
+  const container: import('./plugin').FontContainer;
+  export default container;
+}

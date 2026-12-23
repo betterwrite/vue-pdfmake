@@ -16,13 +16,16 @@ export type PDFMake = typeof pdfMakeModule;
 // of the module namespace are read-only, so addFonts() and others would throw.
 const pdfMake: PDFMake = (pdfMakeModule as any).default ?? pdfMakeModule;
 
+/** Like pdfmake's `TFontContainer`, but standard font containers have no `vfs`. */
+export type FontContainer = Pick<TFontContainer, 'fonts'> & Partial<TFontContainer>;
+
 export interface PluginOptions {
-  /** Registers pdfmake's bundled Roboto fonts. Defaults to `false`. */
+  /** Registers pdfmake's bundled Roboto fonts, and no others. Defaults to `false`. */
   autoInstallVFS?: boolean
   /** Files to add to the virtual file system, e.g. Base64-encoded fonts. */
   vfs?: TVirtualFileSystem
-  /** Font containers (files + definitions), e.g. `pdfmake/build/fonts/Roboto`. */
-  fontContainers?: TFontContainer[]
+  /** Font containers (files + definitions), e.g. `vue3-pdfmake/dist/standard-fonts/Helvetica`. */
+  fontContainers?: FontContainer[]
   /** Font definitions, merged with the ones already registered. */
   fonts?: TFontDictionary
   /** Custom table layouts, usable by name in a table's `layout`. */
@@ -46,7 +49,7 @@ const configure = (options: PluginOptions) => {
     pdfMake.addVirtualFileSystem((vfsFonts as any)?.default ?? vfsFonts);
   }
   if (options.vfs) pdfMake.addVirtualFileSystem(options.vfs);
-  options.fontContainers?.forEach((container) => pdfMake.addFontContainer(container));
+  options.fontContainers?.forEach((container) => pdfMake.addFontContainer(container as TFontContainer));
   if (options.fonts) pdfMake.addFonts(options.fonts);
   if (options.tableLayouts) pdfMake.addTableLayouts(options.tableLayouts);
   if (options.progressCallback) pdfMake.setProgressCallback(options.progressCallback);
