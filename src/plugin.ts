@@ -43,7 +43,7 @@ export const PDFMakeKey: InjectionKey<PDFMake> = Symbol('vue3-pdfmake');
 
 const configure = (options: PluginOptions) => {
   if (options.autoInstallVFS) {
-    pdfMake.addVirtualFileSystem((vfsFonts as any).default ?? vfsFonts);
+    pdfMake.addVirtualFileSystem((vfsFonts as any)?.default ?? vfsFonts);
   }
   if (options.vfs) pdfMake.addVirtualFileSystem(options.vfs);
   options.fontContainers?.forEach((container) => pdfMake.addFontContainer(container));
