@@ -8,9 +8,14 @@
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./dist/standard-fonts/*": {
       "import": {
@@ -28,7 +33,7 @@
   "types": "./dist/index.d.ts",
   "repository": {
     "type": "git",
-    "url": "https://github.com/betterwrite/vue-pdfmake"
+    "url": "git+https://github.com/betterwrite/vue-pdfmake.git"
   },
   "scripts": {
     "build": "tsdown",
